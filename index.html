@@ -1,1 +1,48 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Sleepwalkers</title><body style="background:#10142c;color:#ffe9b8;font:24px sans-serif;display:grid;place-items:center;height:100vh;margin:0">Sleepwalkers - coming soon</body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleepwalkers</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #140d24; color: #ffeecc; font: 600 18px system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  #wait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: #140d24; text-align: center; padding: 24px; box-sizing: border-box; }
+  h1 { margin: 0; font-size: clamp(36px, 8vw, 84px); letter-spacing: .08em; }
+  #bar { width: min(420px, 80vw); height: 12px; border-radius: 6px; background: #3b2a57; overflow: hidden; }
+  #fill { width: 0; height: 100%; background: #ffd173; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="-1"></canvas>
+<div id="wait"><h1>SLEEPWALKERS</h1><div id="bar" role="progressbar" aria-label="Loading"><div id="fill"></div></div><div id="note">Loading...</div></div>
+<script src="Build/Web.loader.js"></script>
+<script>
+  const canvas = document.getElementById("game"), wait = document.getElementById("wait"), note = document.getElementById("note"), fill = document.getElementById("fill");
+  const sharpness = Math.min(window.devicePixelRatio || 1, 1.5);
+  createUnityInstance(canvas, {
+    dataUrl: "Build/Web.data.unityweb",
+    frameworkUrl: "Build/Web.framework.js.unityweb",
+    codeUrl: "Build/Web.wasm.unityweb",
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "DefaultCompany",
+    productName: "Sleepwalkers",
+    productVersion: "0.1.0",
+    devicePixelRatio: sharpness,
+    showBanner: (text, type) => { if (type === "error") note.textContent = text; }
+  }, p => { fill.style.width = (100 * p) + "%"; })
+    .then(() => { wait.remove(); canvas.focus(); setInterval(fit, 1000); })
+    .catch(e => { note.textContent = "The game could not start: " + e; });
+  // if the window changed size while the game was loading, the picture can end up larger than the page
+  let odd = 0;
+  function fit() {
+    const box = canvas.getBoundingClientRect(), w = Math.round(box.width * sharpness), h = Math.round(box.height * sharpness);
+    odd = w > 0 && (Math.abs(canvas.width - w) > 2 || Math.abs(canvas.height - h) > 2) ? odd + 1 : 0;
+    if (odd > 1) { canvas.width = w; canvas.height = h; odd = 0; }
+  }
+  canvas.addEventListener("pointerdown", () => canvas.focus());
+  // the keys play the game, they do not scroll the page
+  window.addEventListener("keydown", e => { if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "/", "'"].includes(e.key)) e.preventDefault(); });
+</script>
+</body>
+</html>
