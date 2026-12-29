@@ -16,14 +16,47 @@
 <body>
 <canvas id="game" tabindex="-1"></canvas>
 <div id="wait"><h1>SLEEPWALKERS</h1><div id="bar" role="progressbar" aria-label="Loading"><div id="fill"></div></div><div id="note">Loading...</div></div>
-<script src="Build/Web.loader.js"></script>
+<script>
+  // A browser stops drawing a page that is not in front. For the one who hosts that would freeze the whole
+  // room, so while playing online a worker keeps the frames coming.
+  const page = window.sleepwalkers = { online: false, game: null };
+  {
+    const frame = window.requestAnimationFrame.bind(window), due = new Map();
+    let next = 1, drawn = 0;
+    const run = (id, t) => { const f = due.get(id); if (due.delete(id)) f(t); };
+    const ask = id => frame(t => { drawn = performance.now(); run(id, t); });
+    window.requestAnimationFrame = f => { const id = next++; due.set(id, f); ask(id); return id; };
+    window.cancelAnimationFrame = id => { due.delete(id); };
+    try {
+      const worker = new Worker(URL.createObjectURL(new Blob(["onmessage = () => setTimeout(() => postMessage(0), 25)"], { type: "text/javascript" })));
+      // the next tick is only asked for once this frame is done: ticks that pile up leave no room for the network, and the room drops us
+      worker.onmessage = () => {
+        try { if (page.online && performance.now() - drawn > 250) for (const id of [...due.keys()]) run(id, performance.now()); }
+        finally { worker.postMessage(0); }
+      };
+      worker.postMessage(0);
+    } catch (e) { console.warn("No worker: the game pauses in the background.", e); }
+  }
+  // Ctrl+V: the game would swallow the key before the browser hands over what is on the clipboard
+  window.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && e.code === "KeyV") e.stopImmediatePropagation(); }, true);
+  window.addEventListener("paste", e => {
+    const text = e.clipboardData && e.clipboardData.getData("text");
+    if (text && page.game) { page.game.SendMessage("Online", "Paste", text.slice(0, 300)); e.preventDefault(); }
+  });
+  page.invite = code => {
+    const link = location.origin + location.pathname + "?room=" + code;
+    const byHand = () => window.prompt("Send this link to your friends:", link);
+    if (navigator.clipboard) navigator.clipboard.writeText(link).catch(byHand); else byHand();
+  };
+</script>
+<script src="Build/Web.loader.js?v=cf8a50d3"></script>
 <script>
   const canvas = document.getElementById("game"), wait = document.getElementById("wait"), note = document.getElementById("note"), fill = document.getElementById("fill");
   const sharpness = Math.min(window.devicePixelRatio || 1, 1.5);
   createUnityInstance(canvas, {
-    dataUrl: "Build/Web.data.unityweb",
-    frameworkUrl: "Build/Web.framework.js.unityweb",
-    codeUrl: "Build/Web.wasm.unityweb",
+    dataUrl: "Build/Web.data.unityweb?v=cf8a50d3",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=cf8a50d3",
+    codeUrl: "Build/Web.wasm.unityweb?v=cf8a50d3",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "Sleepwalkers",
@@ -31,7 +64,7 @@
     devicePixelRatio: sharpness,
     showBanner: (text, type) => { if (type === "error") note.textContent = text; }
   }, p => { fill.style.width = (100 * p) + "%"; })
-    .then(() => { wait.remove(); canvas.focus(); setInterval(fit, 1000); })
+    .then(game => { page.game = game; wait.remove(); canvas.focus(); setInterval(fit, 1000); })
     .catch(e => { note.textContent = "The game could not start: " + e; });
   // if the window changed size while the game was loading, the picture can end up larger than the page
   let odd = 0;
