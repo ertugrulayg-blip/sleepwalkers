@@ -49,14 +49,14 @@
     if (navigator.clipboard) navigator.clipboard.writeText(link).catch(byHand); else byHand();
   };
 </script>
-<script src="Build/Web.loader.js?v=6e29df8d"></script>
+<script src="Build/Web.loader.js?v=c7cbca89"></script>
 <script>
   const canvas = document.getElementById("game"), wait = document.getElementById("wait"), note = document.getElementById("note"), fill = document.getElementById("fill");
   const sharpness = () => Math.min(window.devicePixelRatio || 1, 1.5);   // changes with the browser's zoom and from screen to screen
   createUnityInstance(canvas, {
-    dataUrl: "Build/Web.data.unityweb?v=6e29df8d",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=6e29df8d",
-    codeUrl: "Build/Web.wasm.unityweb?v=6e29df8d",
+    dataUrl: "Build/Web.data.unityweb?v=c7cbca89",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=c7cbca89",
+    codeUrl: "Build/Web.wasm.unityweb?v=c7cbca89",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "Sleepwalkers",
