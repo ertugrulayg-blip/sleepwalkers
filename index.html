@@ -49,27 +49,28 @@
     if (navigator.clipboard) navigator.clipboard.writeText(link).catch(byHand); else byHand();
   };
 </script>
-<script src="Build/Web.loader.js?v=cf8a50d3"></script>
+<script src="Build/Web.loader.js?v=6e29df8d"></script>
 <script>
   const canvas = document.getElementById("game"), wait = document.getElementById("wait"), note = document.getElementById("note"), fill = document.getElementById("fill");
-  const sharpness = Math.min(window.devicePixelRatio || 1, 1.5);
+  const sharpness = () => Math.min(window.devicePixelRatio || 1, 1.5);   // changes with the browser's zoom and from screen to screen
   createUnityInstance(canvas, {
-    dataUrl: "Build/Web.data.unityweb?v=cf8a50d3",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=cf8a50d3",
-    codeUrl: "Build/Web.wasm.unityweb?v=cf8a50d3",
+    dataUrl: "Build/Web.data.unityweb?v=6e29df8d",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=6e29df8d",
+    codeUrl: "Build/Web.wasm.unityweb?v=6e29df8d",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "Sleepwalkers",
     productVersion: "0.1.0",
-    devicePixelRatio: sharpness,
+    devicePixelRatio: sharpness(),
     showBanner: (text, type) => { if (type === "error") note.textContent = text; }
   }, p => { fill.style.width = (100 * p) + "%"; })
     .then(game => { page.game = game; wait.remove(); canvas.focus(); setInterval(fit, 1000); })
     .catch(e => { note.textContent = "The game could not start: " + e; });
-  // if the window changed size while the game was loading, the picture can end up larger than the page
+  // if the window changed size or zoom, also while the game was loading, the picture can end up larger than the page
   let odd = 0;
   function fit() {
-    const box = canvas.getBoundingClientRect(), w = Math.round(box.width * sharpness), h = Math.round(box.height * sharpness);
+    const s = sharpness(), box = canvas.getBoundingClientRect(), w = Math.round(box.width * s), h = Math.round(box.height * s);
+    page.game.Module.devicePixelRatio = s;
     odd = w > 0 && (Math.abs(canvas.width - w) > 2 || Math.abs(canvas.height - h) > 2) ? odd + 1 : 0;
     if (odd > 1) { canvas.width = w; canvas.height = h; odd = 0; }
   }
