@@ -49,14 +49,14 @@
     if (navigator.clipboard) navigator.clipboard.writeText(link).catch(byHand); else byHand();
   };
 </script>
-<script src="Build/Web.loader.js?v=ffe26334"></script>
+<script src="Build/Web.loader.js?v=23f5632d"></script>
 <script>
   const canvas = document.getElementById("game"), wait = document.getElementById("wait"), note = document.getElementById("note"), fill = document.getElementById("fill");
   const sharpness = () => Math.min(window.devicePixelRatio || 1, 1.5);   // changes with the browser's zoom and from screen to screen
   createUnityInstance(canvas, {
-    dataUrl: "Build/Web.data.unityweb?v=ffe26334",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=ffe26334",
-    codeUrl: "Build/Web.wasm.unityweb?v=ffe26334",
+    dataUrl: "Build/Web.data.unityweb?v=23f5632d",
+    frameworkUrl: "Build/Web.framework.js.unityweb?v=23f5632d",
+    codeUrl: "Build/Web.wasm.unityweb?v=23f5632d",
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "Sleepwalkers",
@@ -75,6 +75,7 @@
     if (odd > 1) { canvas.width = w; canvas.height = h; odd = 0; }
   }
   canvas.addEventListener("pointerdown", () => canvas.focus());
+  canvas.addEventListener("contextmenu", e => e.preventDefault());   // the right button is a hand
   // the keys play the game, they do not scroll the page
   window.addEventListener("keydown", e => { if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "/", "'"].includes(e.key)) e.preventDefault(); });
 </script>
